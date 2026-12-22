@@ -3,11 +3,14 @@
 figures and quoted numbers of the JCP manuscript
 "Spin relaxation with bath memory beyond the correlation function".
 
-Figure 1  (a) two-spin level diagram with one current per transition
+Fig. 2 of the paper (fig1_jcp.pdf)
+          (a) two-spin level diagram with one current per transition
           (b) free-induction decay for one correlation function (kappa = 5)
               and different numbers M of two-state fluctuators
-Figure 2  (a) low-field longitudinal recovery of a spin-1/2
+Fig. 3 of the paper (fig2_jcp.pdf)
+          (a) low-field longitudinal recovery of a spin-1/2
           (b) Overhauser transient of a two-spin system
+Fig. 1 of the paper is a schematic and is not drawn here.
 
 
 Requires numpy, scipy, matplotlib.
@@ -22,12 +25,12 @@ import matplotlib.pyplot as plt
 plt.rcParams.update({
     "font.size": 8.5, "axes.labelsize": 9, "axes.titlesize": 9,
     "legend.fontsize": 7.5, "xtick.labelsize": 8, "ytick.labelsize": 8,
-    "mathtext.fontset": "dejavusans", "axes.linewidth": 0.6,
+    "font.family": "DejaVu Sans", "mathtext.fontset": "dejavusans", "axes.linewidth": 0.6,
     "xtick.major.width": 0.6, "ytick.major.width": 0.6,
     "axes.spines.top": False, "axes.spines.right": False})
 
 # colour follows the entity in both figures (validated palette, light mode)
-C_MARKOV = "#2a78d6"   # Markovian theory (BPP / Solomon)
+C_MARKOV = "#2a78d6"   # rate theory (BPP / Redfield / Solomon)
 C_TWO = "#eb6834"      # one two-state fluctuator (M = 1)
 C_M2 = "#1baf7a"       # two fluctuators (M = 2)
 C_GAUSS = "#2b2b29"    # Gaussian fluctuations (M -> infinity)
@@ -86,17 +89,17 @@ fid = {M: np.real(propagate(ladder(dw, tc, 64, M), t_fid)) for M in (1, 2, 4)}
 tt = np.linspace(0, 20, 400001)
 kb = np.exp(-(dw * tc) ** 2 * (np.exp(-tt / tc) - 1 + tt / tc))
 half_ratio = tt[np.argmin(np.abs(kb - 0.5))] / (np.log(2) / (dw ** 2 * tc))
-print(f"  Markov reaches half amplitude {half_ratio:.1f} times sooner than Gaussian")
+print(f"  rate theory reaches half amplitude {half_ratio:.1f} times sooner than Gaussian")
 for M in (1, 2, 4):
     print(f"  M = {M}: min F = {fid[M].min():+.3f}, zero crossings = {zero_crossings(fid[M])}")
 print(f"  Gaussian: min F = {kubo.min():+.3f}, monotonic = {bool(np.all(np.diff(kubo) <= 1e-12))}")
 ts_ = t_fid[t_fid < 0.2]
 print("  short-time error vs 1-(dw t)^2/2: two-state "
-      f"{np.abs(fid[1][:len(ts_)] - (1 - ts_**2 / 2)).max():.1e}, Markov "
+      f"{np.abs(fid[1][:len(ts_)] - (1 - ts_**2 / 2)).max():.1e}, rate theory "
       f"{np.abs(markov[:len(ts_)] - (1 - ts_**2 / 2)).max():.1e}")
 
 print("=" * 72)
-print("Short-memory expansion of the slow rate (single channel, no precession)")
+print("Short-memory expansion of the slow rate (single channel, omega_e = 0)")
 for k in (0.1, 0.3, 0.45):
     exact = (1 - np.sqrt(1 - 4 * k * k)) / 2       # in units of 1/tau_c
     series = k * k * (1 + k * k + 2 * k ** 4 + 5 * k ** 6)
@@ -145,7 +148,7 @@ print("=" * 72)
 print("Overhauser transient, two spins, one fluctuator per transition, tau_c = 1.5")
 E = np.array([0., 5.6, 5.0, 10.6])              # |aa>, |ab>, |ba>, |bb> (I, S)
 # (state, state, Delta_omega_e^2): SQ(I) x2, SQ(S) x2, ZQ, DQ. The second moments
-# have the dipolar ratios ZQ : SQ : DQ = 2 : 3 : 12, so that the Markovian limit
+# have the dipolar ratios ZQ : SQ : DQ = 2 : 3 : 12, so that the rate-theory limit
 # is Solomon's dipolar equations; Delta_omega_ZQ = 1 sets the frequency unit.
 EDGES = [(0, 2, 1.5), (1, 3, 1.5), (0, 1, 1.5), (2, 3, 1.5), (1, 2, 1.0), (0, 3, 6.0)]
 tauN, I4 = 1.5, np.eye(4)
@@ -262,12 +265,12 @@ for name, (x, y) in lev.items():
     below = y < 0.01
     ax_a.text(x, y - 0.045 if below else y + 0.055, name, ha="center",
               va="top" if below else "bottom", fontsize=8.5, color=INK, zorder=5)
-ax_a.text(0.5, -0.2, "one damped, precessing current $v_e$ per transition",
+ax_a.text(0.5, -0.2, "one damped, oscillating current $v_e$ per transition",
           ha="center", va="center", fontsize=7.5, color=MUTED)
 
 # (b) free-induction decay
 ax_b.axhline(0, color="#cfcdc7", lw=0.6, zorder=0)
-ax_b.plot(t_fid, markov, color=C_MARKOV, lw=1.3, label="Markovian (Redfield)")
+ax_b.plot(t_fid, markov, color=C_MARKOV, lw=1.3, label="rate theory (Redfield)")
 ax_b.plot(t_fid, fid[1], color=C_TWO, lw=1.5, ls="--", label="$M=1$ (two-state)")
 ax_b.plot(t_fid, fid[2], color=C_M2, lw=1.5, ls="-.", label="$M=2$")
 ax_b.plot(t_fid, kubo, color=C_GAUSS, lw=1.6, label=r"Gaussian ($M\to\infty$)")
@@ -288,7 +291,7 @@ fig.subplots_adjust(left=0.09, right=0.985, bottom=0.17, top=0.93, wspace=0.3)
 
 x_rec = t_rec / tau_r
 ax_c.axhline(0, color="#cfcdc7", lw=0.6, zorder=0)
-ax_c.plot(x_rec, bpp, color=C_MARKOV, lw=1.3, label="Markovian (BPP)")
+ax_c.plot(x_rec, bpp, color=C_MARKOV, lw=1.3, label="rate theory (BPP)")
 ax_c.plot(x_rec, rec[1], color=C_TWO, lw=1.5, ls="--", label="$M=1$ (two-state)")
 ax_c.plot(x_rec, rec[2], color=C_M2, lw=1.5, ls="-.", label="$M=2$")
 ax_c.plot(x_rec, gauss, color=C_GAUSS, lw=1.6, label=r"Gaussian ($M\to\infty$)")
@@ -301,7 +304,7 @@ ax_c.legend(frameon=False, loc="upper right", bbox_to_anchor=(1.0, 0.9), handlel
 
 x_noe = t_noe / tauN
 ax_d.axhline(0, color="#cfcdc7", lw=0.6, zorder=0)
-ax_d.plot(x_noe, solomon, color=C_MARKOV, lw=1.3, label="Markovian (Solomon)")
+ax_d.plot(x_noe, solomon, color=C_MARKOV, lw=1.3, label="rate theory (Solomon)")
 ax_d.plot(x_noe, two_state, color=C_TWO, lw=1.5, ls="--", label="$M=1$ (two-state)")
 ax_d.plot(x_noe, g8, color=C_GAUSS, lw=1.6, label=r"Gaussian ($M\to\infty$)")
 ax_d.set_xlim(0, 8); ax_d.set_ylim(-0.5, 0.2)
